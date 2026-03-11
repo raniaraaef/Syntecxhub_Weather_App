@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 500px; margin: 0 auto; background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 30px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); }
+        h1 { color: #2193b0; text-align: center; margin-bottom: 25px; font-size: 32px; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 30px; }
+        .search-box input { flex: 1; padding: 12px 15px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; }
+        .search-box input:focus { outline: none; border-color: #2193b0; }
+        .search-box button { padding: 12px 25px; background: #2193b0; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        .search-box button:hover { background: #1a7a8f; }
+        .loading { text-align: center; color: #666; font-size: 18px; padding: 20px; }
+        .error { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 10px; text-align: center; margin: 20px 0; }
+        .weather-info { text-align: center; }
+        .weather-icon { font-size: 80px; margin: 20px 0; }
+        .temperature { font-size: 48px; font-weight: bold; color: #333; margin: 10px 0; }
+        .description { font-size: 24px; color: #666; text-transform: capitalize; margin: 10px 0; }
+        .city-name { font-size: 28px; color: #2193b0; font-weight: bold; margin-bottom: 10px; }
+        .details { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 30px; }
+        .detail-box { background: #f0f8ff; padding: 15px; border-radius: 10px; }
+        .detail-box h3 { color: #666; font-size: 14px; margin-bottom: 5px; }
+        .detail-box p { color: #333; font-size: 20px; font-weight: bold; }
+        .forecast { margin-top: 30px; }
+        .forecast h2 { color: #2193b0; margin-bottom: 15px; font-size: 22px; }
+        .forecast-items { display: flex; gap: 10px; overflow-x: auto; }
+        .forecast-item { background: #f0f8ff; padding: 15px; border-radius: 10px; min-width: 100px; text-align: center; }
+        .forecast-item .day { color: #666; font-size: 14px; margin-bottom: 5px; }
+        .forecast-item .icon { font-size: 32px; margin: 5px 0; }
+        .forecast-item .temp { color: #333; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function WeatherApp() {
+            const [city, setCity] = useState('London');
+            const [searchCity, setSearchCity] = useState('');
+            const [weather, setWeather] = useState(null);
+            const [forecast, setForecast] = useState([]);
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState('');
+
+            // Mock weather data (simulating API)
+            const mockWeatherData = {
+                'london': {
+                    name: 'London',
+                    temp: 15,
+                    description: 'partly cloudy',
+                    humidity: 65,
+                    windSpeed: 12,
+                    feelsLike: 13,
+                    pressure: 1013,
+                    icon: '⛅'
+                },
+                'new york': {
+                    name: 'New York',
+                    temp: 22,
+                    description: 'sunny',
+                    humidity: 55,
+                    windSpeed: 8,
+                    feelsLike: 21,
+                    pressure: 1015,
+                    icon: '☀️'
+                },
+                'tokyo': {
+                    name: 'Tokyo',
+                    temp: 18,
+                    description: 'rainy',
+                    humidity: 80,
+                    windSpeed: 15,
+                    feelsLike: 16,
+                    pressure: 1010,
+                    icon: '🌧️'
+                },
+                'paris': {
+                    name: 'Paris',
+                    temp: 17,
+                    description: 'cloudy',
+                    humidity: 70,
+                    windSpeed: 10,
+                    feelsLike: 15,
+                    pressure: 1012,
+                    icon: '☁️'
+                }
+            };
+
+            const mockForecastData = [
+                { day: 'Mon', temp: 16, icon: '⛅' },
+                { day: 'Tue', temp: 18, icon: '☀️' },
+                { day: 'Wed', temp: 14, icon: '🌧️' },
+                { day: 'Thu', temp: 17, icon: '⛅' },
+                { day: 'Fri', temp: 19, icon: '☀️' }
+            ];
+
+            // Fetch weather data
+            useEffect(() => {
+                fetchWeather(city);
+            }, []);
+
+            const fetchWeather = async (cityName) => {
+                setLoading(true);
+                setError('');
+
+                try {
+                    // Simulate API call delay
+                    await new Promise(resolve => setTimeout(resolve, 500));
+
+                    const cityKey = cityName.toLowerCase();
+                    const weatherData = mockWeatherData[cityKey];
+
+                    if (!weatherData) {
+                        throw new Error('City not found. Try: London, New York, Tokyo, or Paris');
+                    }
+
+                    setWeather(weatherData);
+                    setForecast(mockForecastData);
+                } catch (err) {
+                    setError(err.message);
+                    setWeather(null);
+                    setForecast([]);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleSearch = (e) => {
+                e.preventDefault();
+                if (searchCity.trim()) {
+                    setCity(searchCity.trim());
+                    fetchWeather(searchCity.trim());
+                }
+            };
+
+            return (
+                <div className="container">
+                    <h1>🌤️ Weather App</h1>
+
+                    <form onSubmit={handleSearch} className="search-box">
+                        <input
+                            type="text"
+                            value={searchCity}
+                            onChange={(e) => setSearchCity(e.target.value)}
+                            placeholder="Enter city name..."
+                        />
+                        <button type="submit">Search</button>
+                    </form>
+
+                    {loading && <div className="loading">Loading weather data...</div>}
+
+                    {error && <div className="error">{error}</div>}
+
+                    {weather && !loading && (
+                        <>
+                            <div className="weather-info">
+                                <div className="city-name">{weather.name}</div>
+                                <div className="weather-icon">{weather.icon}</div>
+                                <div className="temperature">{weather.temp}°C</div>
+                                <div className="description">{weather.description}</div>
+
+                                <div className="details">
+                                    <div className="detail-box">
+                                        <h3>Feels Like</h3>
+                                        <p>{weather.feelsLike}°C</p>
+                                    </div>
+                                    <div className="detail-box">
+                                        <h3>Humidity</h3>
+                                        <p>{weather.humidity}%</p>
+                                    </div>
+                                    <div className="detail-box">
+                                        <h3>Wind Speed</h3>
+                                        <p>{weather.windSpeed} km/h</p>
+                                    </div>
+                                    <div className="detail-box">
+                                        <h3>Pressure</h3>
+                                        <p>{weather.pressure} hPa</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="forecast">
+                                <h2>5-Day Forecast</h2>
+                                <div className="forecast-items">
+                                    {forecast.map((item, index) => (
+                                        <div key={index} className="forecast-item">
+                                            <div className="day">{item.day}</div>
+                                            <div className="icon">{item.icon}</div>
+                                            <div className="temp">{item.temp}°C</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<WeatherApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
